@@ -156,16 +156,16 @@ if (formCadastroPaciente) {
     });
 }
 
-// 5. Cadastro de Médico isolado (medicos.html) - Todos os campos opcionais
-const formCadastroMedico = document.getElementById('formCadastroMedico');
+// 5. Cadastro de Médico (medicos.html) - IDs alinhados e campos opcionais
+const formCadastroMedico = document.getElementById('formMedico');
 if (formCadastroMedico) {
     formCadastroMedico.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const medico = {
             nome: valorOuNulo('nomeMedico'),
-            crm: valorOuNulo('crmMedico'),
-            especialidade: valorOuNulo('especialidadeMedico'),
+            crm: valorOuNulo('crm'),
+            especialidade: valorOuNulo('especialidade'),
             email: valorOuNulo('emailMedico')
         };
 
@@ -185,6 +185,82 @@ if (formCadastroMedico) {
                 const erroTexto = await response.text();
                 console.error('Erro ao cadastrar médico:', response.status, erroTexto);
                 alert('Erro ao cadastrar médico.');
+            }
+        } catch (error) {
+            console.error('Erro de conexão:', error);
+            alert('Erro ao conectar com a API.');
+        }
+    });
+}
+
+// 6. Cadastro de Agendamento (agendamentos.html) - IDs alinhados e campos opcionais
+const formCadastroAgendamento = document.getElementById('formAgendamento');
+if (formCadastroAgendamento) {
+    formCadastroAgendamento.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const agendamento = {
+            paciente: valorOuNulo('pacienteSelect'),
+            medico: valorOuNulo('medicoSelect'),
+            servico: valorOuNulo('servicoSelect'),
+            dataHora: valorOuNulo('dataHora')
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/api/agendamentos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(agendamento)
+            });
+
+            if (response.ok) {
+                alert('Agendamento realizado com sucesso na API do Render!');
+                formCadastroAgendamento.reset();
+            } else {
+                const erroTexto = await response.text();
+                console.error('Erro ao agendar:', response.status, erroTexto);
+                alert('Erro ao realizar agendamento.');
+            }
+        } catch (error) {
+            console.error('Erro de conexão:', error);
+            alert('Erro ao conectar com a API.');
+        }
+    });
+}
+
+// 7. Cadastro de Serviço (servicos.html) - IDs alinhados e campos opcionais
+const formCadastroServico = document.getElementById('formServico');
+if (formCadastroServico) {
+    formCadastroServico.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const precoRaw = valorOuNulo('preco');
+        const duracaoRaw = valorOuNulo('duracao');
+
+        const servico = {
+            nome: valorOuNulo('nomeServico'),
+            preco: precoRaw !== null ? Number(precoRaw) : null,
+            duracao: duracaoRaw !== null ? Number(duracaoRaw) : null
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/api/servicos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(servico)
+            });
+
+            if (response.ok) {
+                alert('Serviço cadastrado com sucesso na API do Render!');
+                formCadastroServico.reset();
+            } else {
+                const erroTexto = await response.text();
+                console.error('Erro ao cadastrar serviço:', response.status, erroTexto);
+                alert('Erro ao cadastrar serviço.');
             }
         } catch (error) {
             console.error('Erro de conexão:', error);
