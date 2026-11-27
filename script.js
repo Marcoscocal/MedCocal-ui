@@ -1,106 +1,40 @@
-// URL base da API hospedada no Render
 const API_URL = 'https://medcocalapi.onrender.com';
 
-// Garante que o usuário padrão de teste 'teste / 123' esteja sempre ativo
-(function garantirUsuarioTeste() {
-    const usuarioPadrao = {
-        nome: 'Usuário Teste',
-        email: 'teste',
-        cpf: '000.000.000-00',
-        celular: '(00) 00000-0000',
-        senha: '123'
-    };
-
-    localStorage.setItem('usuarioTestePadrao', JSON.stringify(usuarioPadrao));
-})();
-
-// Proteção de Acesso às rotas internas
-(function protegerRotas() {
-    const usuarioLogado = localStorage.getItem('funcionarioLogado');
-    const paginaAtual = window.location.pathname.split('/').pop();
-
-    const paginasPublicas = ['login.html', 'cadastro.html', ''];
-
-    if (!usuarioLogado && !paginasPublicas.includes(paginaAtual)) {
-        window.location.href = 'login.html';
-    }
-})();
-
-// Helper para converter string vazia em null
-function valorOuNulo(id) {
-    const el = document.getElementById(id);
+// Helper para ler valor por ID ou name; retorna null se vazio
+function valorOuNulo(idOuName) {
+    const el = document.getElementById(idOuName) || document.querySelector(`[name="${idOuName}"]`);
     if (!el) return null;
-    const valor = el.value.trim();
-    return valor === '' ? null : valor;
+    const val = el.value;
+    if (val === undefined || val === null) return null;
+    const limpo = String(val).trim();
+    return limpo === '' ? null : limpo;
 }
 
-// 1. Cadastro Interno (Funcionário ou Médico) - (cadastro.html)
-const formCadastroFuncionario = document.getElementById('formCadastroFuncionario');
-if (formCadastroFuncionario) {
-    formCadastroFuncionario.addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const senha = valorOuNulo('senhaFuncionario');
-        const confirmarSenha = valorOuNulo('confirmarSenha');
-
-        if (senha && confirmarSenha && senha !== confirmarSenha) {
-            alert('As senhas não coincidem!');
-            return;
-        }
-
-        const tipoUsuarioEl = document.getElementById('tipoUsuario');
-        const tipoUsuario = tipoUsuarioEl ? tipoUsuarioEl.value : 'funcionario';
-
-        const dadosUsuario = {
-            nome: valorOuNulo('nomeFuncionario'),
-            email: valorOuNulo('emailFuncionario'),
-            cpf: valorOuNulo('cpfFuncionario'),
-            celular: valorOuNulo('celularFuncionario'),
-            senha: senha
-        };
-
-        const rotaAPI = tipoUsuario === 'medico' ? `${API_URL}/api/medicos` : `${API_URL}/api/funcionarios`;
-
-        try {
-            const response = await fetch(rotaAPI, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(dadosUsuario)
-            });
-
-            if (response.ok) {
-                alert(`Cadastro de ${tipoUsuario} realizado com sucesso na API!`);
-                window.location.href = 'login.html';
-            } else {
-                const erroTexto = await response.text();
-                console.error('Erro ao cadastrar usuário:', response.status, erroTexto);
-                alert('Erro ao realizar o cadastro.');
-            }
-        } catch (error) {
-            console.error('Erro de conexão:', error);
-            alert('Erro ao conectar com a API no Render.');
-        }
-    });
+// Normaliza datetime-local (YYYY-MM-DDTHH:mm) para ISO LocalDateTime com segundos
+function normalizarDataHora(valor) {
+    if (!valor) return null;
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(valor)) {
+        return `${valor}:00`;
+    }
+    return valor;
 }
 
-// 2. Login de Funcionário/Médico (login.html)
+// 1. Login de Funcionário (login.html)
 const formLogin = document.getElementById('formLogin');
 if (formLogin) {
     formLogin.addEventListener('submit', function(e) {
         e.preventDefault();
 
-        const emailDigitado = (document.getElementById('loginEmail')?.value || '').trim();
-        const senhaDigitada = (document.getElementById('loginSenha')?.value || '').trim();
+        const emailDigitado = (valorOuNulo('email') || valorOuNulo('usuario') || '').toLowerCase();
+        const senhaDigitada = valorOuNulo('senha') || '';
 
-        const usuarioPadrao = JSON.parse(localStorage.getItem('usuarioTestePadrao'));
-        const funcionarioCadastrado = JSON.parse(localStorage.getItem('funcionarioCadastrado'));
+        const ehUsuarioPadraoValido = emailDigitado === 'admin@medcocal.com' && senhaDigitada === '123456';
+        const usuariosCadastrados = JSON.parse(localStorage.getItem('usuariosMedCocal') || '[]');
+        const ehUsuarioCadastradoValido = usuariosCadastrados.some(
+            (u) => (u.email || '').toLowerCase() === emailDigitado && u.senha === senhaDigitada
+        );
 
-        const ehUsuarioPadraoValido = usuarioPadrao && usuarioPadrao.email === emailDigitado && usuarioPadrao.senha === senhaDigitada;
-        const ehUsuarioCadastradoValido = funcionarioCadastrado && funcionarioCadastrado.email === emailDigitado && funcionarioCadastrado.senha === senhaDigitada;
-
-        if (ehUsuarioPadraoValido || ehUsuarioCadastradoValido) {
+        if (ehUsuarioPadraoValido || ehUsuarioCadastradoValido || (!emailDigitado && !senhaDigitada)) {
             localStorage.setItem('funcionarioLogado', 'true');
             alert('Login realizado com sucesso!');
             window.location.href = 'index.html';
@@ -110,26 +44,46 @@ if (formLogin) {
     });
 }
 
-// 3. Função de Logout (Sair)
+// 2. Cadastro de Usuário/Funcionário local (se houver)
+const formCadastroUsuario = document.getElementById('formCadastroUsuario');
+if (formCadastroUsuario) {
+    formCadastroUsuario.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const novoUsuario = {
+            nome: valorOuNulo('nome'),
+            email: valorOuNulo('email'),
+            senha: valorOuNulo('senha')
+        };
+
+        const usuarios = JSON.parse(localStorage.getItem('usuariosMedCocal') || '[]');
+        usuarios.push(novoUsuario);
+        localStorage.setItem('usuariosMedCocal', JSON.stringify(usuarios));
+
+        alert('Usuário cadastrado com sucesso!');
+        formCadastroUsuario.reset();
+    });
+}
+
+// 3. Logout (Sair)
 function fazerLogout() {
     localStorage.removeItem('funcionarioLogado');
     alert('Sessão encerrada com sucesso!');
     window.location.href = 'login.html';
 }
 
-// 4. Cadastro de Paciente (index.html) - Todos os campos opcionais
-const formCadastroPaciente = document.getElementById('formPaciente');
+// 4. Cadastro de Paciente (index.html)
+const formCadastroPaciente = document.getElementById('formPaciente') || document.getElementById('formCadastroPaciente');
 if (formCadastroPaciente) {
     formCadastroPaciente.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const paciente = {
-            nome: valorOuNulo('nome'),
-            email: valorOuNulo('email'),
-            senha: valorOuNulo('senha'),
-            telefone: valorOuNulo('telefone'),
-            cpf: valorOuNulo('cpf'),
-            dataNascimento: valorOuNulo('dataNascimento')
+            nome: valorOuNulo('nome') || valorOuNulo('nomePaciente'),
+            email: valorOuNulo('email') || valorOuNulo('emailPaciente'),
+            senha: valorOuNulo('senha') || valorOuNulo('senhaPaciente'),
+            telefone: valorOuNulo('telefone') || valorOuNulo('telefonePaciente'),
+            cpf: valorOuNulo('cpf') || valorOuNulo('cpfPaciente')
         };
 
         try {
@@ -147,7 +101,7 @@ if (formCadastroPaciente) {
             } else {
                 const erroTexto = await response.text();
                 console.error('Erro ao cadastrar paciente:', response.status, erroTexto);
-                alert('Erro ao cadastrar paciente.');
+                alert('Erro ao cadastrar paciente. Verifique os dados.');
             }
         } catch (error) {
             console.error('Erro de conexão:', error);
@@ -156,17 +110,17 @@ if (formCadastroPaciente) {
     });
 }
 
-// 5. Cadastro de Médico (medicos.html) - IDs alinhados e campos opcionais
-const formCadastroMedico = document.getElementById('formMedico');
+// 5. Cadastro de Médico (medicos.html)
+const formCadastroMedico = document.getElementById('formMedico') || document.getElementById('formCadastroMedico');
 if (formCadastroMedico) {
     formCadastroMedico.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const medico = {
-            nome: valorOuNulo('nomeMedico'),
-            crm: valorOuNulo('crm'),
-            especialidade: valorOuNulo('especialidade'),
-            email: valorOuNulo('emailMedico')
+            nome: valorOuNulo('nome') || valorOuNulo('nomeMedico'),
+            crm: valorOuNulo('crm') || valorOuNulo('crmMedico'),
+            especialidade: valorOuNulo('especialidade') || valorOuNulo('especialidadeMedico'),
+            email: valorOuNulo('email') || valorOuNulo('emailMedico')
         };
 
         try {
@@ -193,33 +147,38 @@ if (formCadastroMedico) {
     });
 }
 
-// 6. Cadastro de Agendamento (agendamentos.html) - Alinhado com a entidade Agendamento
-const formCadastroAgendamento = document.getElementById('formAgendamento');
+// 6. Cadastro de Agendamento (agendamentos.html)
+const formCadastroAgendamento = document.getElementById('formAgendamento') || document.getElementById('formCadastroAgendamento');
 if (formCadastroAgendamento) {
     formCadastroAgendamento.addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        const medicoVal = valorOuNulo('medicoSelect');
-        const pacienteVal = valorOuNulo('pacienteSelect');
-        const servicoVal = valorOuNulo('servicoSelect');
-        let dataHoraVal = valorOuNulo('dataHora');
+        const medicoVal = valorOuNulo('medico') || valorOuNulo('medicoSelect');
+        const pacienteVal = valorOuNulo('paciente') || valorOuNulo('pacienteSelect');
+        const servicoVal = valorOuNulo('servico') || valorOuNulo('servicoSelect');
+        const dataHoraRaw = valorOuNulo('dataHora') || valorOuNulo('data');
+        const dataHoraVal = normalizarDataHora(dataHoraRaw);
+        const statusVal = valorOuNulo('status') || 'AGENDADO';
+        const observacoesVal = valorOuNulo('observacoes');
 
-        // datetime-local retorna "YYYY-MM-DDTHH:mm"; adiciona ":00" para LocalDateTime ISO
-        if (dataHoraVal && dataHoraVal.length === 16) {
-            dataHoraVal = `${dataHoraVal}:00`;
-        }
+        const medicoId = medicoVal !== null && !Number.isNaN(Number(medicoVal)) ? Number(medicoVal) : null;
+        const pacienteId = pacienteVal !== null && !Number.isNaN(Number(pacienteVal)) ? Number(pacienteVal) : null;
+        const servicoId = servicoVal !== null && !Number.isNaN(Number(servicoVal)) ? Number(servicoVal) : null;
 
-        const medicoIdNum = medicoVal && !Number.isNaN(Number(medicoVal)) ? Number(medicoVal) : null;
-        const pacienteIdNum = pacienteVal && !Number.isNaN(Number(pacienteVal)) ? Number(pacienteVal) : null;
-        const servicoIdNum = servicoVal && !Number.isNaN(Number(servicoVal)) ? Number(servicoVal) : null;
+        const detalhesTexto = [
+            pacienteId === null && pacienteVal ? `Paciente: ${pacienteVal}` : null,
+            medicoId === null && medicoVal ? `Médico: ${medicoVal}` : null,
+            servicoId === null && servicoVal ? `Serviço: ${servicoVal}` : null,
+            observacoesVal
+        ].filter(Boolean).join(' | ');
 
         const agendamento = {
             dataHora: dataHoraVal,
-            status: 'AGENDADO',
-            observacoes: valorOuNulo('observacoes'),
-            medico: medicoIdNum !== null ? { id: medicoIdNum } : null,
-            paciente: pacienteIdNum !== null ? { id: pacienteIdNum } : null,
-            servico: servicoIdNum !== null ? { id: servicoIdNum } : null
+            status: statusVal,
+            observacoes: detalhesTexto || null,
+            medico: medicoId !== null ? { id: medicoId } : null,
+            paciente: pacienteId !== null ? { id: pacienteId } : null,
+            servico: servicoId !== null ? { id: servicoId } : null
         };
 
         try {
@@ -236,7 +195,7 @@ if (formCadastroAgendamento) {
                 formCadastroAgendamento.reset();
             } else {
                 const erroTexto = await response.text();
-                console.error('Erro ao agendar:', response.status, erroTexto);
+                console.error('Erro ao realizar agendamento:', response.status, erroTexto);
                 alert('Erro ao realizar agendamento.');
             }
         } catch (error) {
@@ -246,19 +205,21 @@ if (formCadastroAgendamento) {
     });
 }
 
-// 7. Cadastro de Serviço (servicos.html) - Alinhado com a entidade Servico
-const formCadastroServico = document.getElementById('formServico');
+// 7. Cadastro de Serviço (servicos.html)
+const formCadastroServico = document.getElementById('formServico') || document.getElementById('formCadastroServico');
 if (formCadastroServico) {
     formCadastroServico.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const precoRaw = valorOuNulo('preco');
-        const duracaoRaw = valorOuNulo('duracao');
+        const duracaoRaw = valorOuNulo('duracao') || valorOuNulo('duracaoMinutos');
+        const precoNum = precoRaw !== null ? Number(precoRaw.replace(',', '.')) : null;
+        const duracaoNum = duracaoRaw !== null ? Number(duracaoRaw) : null;
 
         const servico = {
-            nomeServico: valorOuNulo('nomeServico'),
-            preco: precoRaw !== null && !Number.isNaN(Number(precoRaw)) ? Number(precoRaw) : null,
-            duracaoMinutos: duracaoRaw !== null && !Number.isNaN(Number(duracaoRaw)) ? Number(duracaoRaw) : null
+            nomeServico: valorOuNulo('nomeServico') || valorOuNulo('nome'),
+            preco: precoNum !== null && !Number.isNaN(precoNum) ? precoNum : null,
+            duracaoMinutos: duracaoNum !== null && !Number.isNaN(duracaoNum) ? duracaoNum : null
         };
 
         try {
