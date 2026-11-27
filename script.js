@@ -10,7 +10,7 @@ const API_URL = 'https://medcocalapi.onrender.com';
         celular: '(00) 00000-0000',
         senha: '123'
     };
-    
+
     localStorage.setItem('usuarioTestePadrao', JSON.stringify(usuarioPadrao));
 })();
 
@@ -41,7 +41,7 @@ if (formCadastroFuncionario) {
         }
 
         const tipoUsuario = document.getElementById('tipoUsuario').value;
-        
+
         const dadosUsuario = {
             nome: document.getElementById('nomeFuncionario').value,
             email: document.getElementById('emailFuncionario').value,
@@ -66,6 +66,8 @@ if (formCadastroFuncionario) {
                 alert(`Cadastro de ${tipoUsuario} realizado com sucesso na API!`);
                 window.location.href = 'login.html';
             } else {
+                const erroTexto = await response.text();
+                console.error('Erro ao cadastrar usuário:', response.status, erroTexto);
                 alert('Erro ao realizar o cadastro. Verifique os dados.');
             }
         } catch (error) {
@@ -108,17 +110,17 @@ function fazerLogout() {
 }
 
 // 4. Cadastro de Paciente (index.html) - Integrado com a API do Render com /api/
-const formCadastroPaciente = document.getElementById('formCadastroPaciente');
+const formCadastroPaciente = document.getElementById('formPaciente');
 if (formCadastroPaciente) {
     formCadastroPaciente.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const paciente = {
-            nome: document.getElementById('nomePaciente').value,
-            email: document.getElementById('emailPaciente').value,
-            senha: document.getElementById('senhaPaciente').value,
-            telefone: document.getElementById('telefonePaciente').value,
-            cpf: document.getElementById('cpfPaciente').value
+            nome: document.getElementById('nome').value,
+            email: document.getElementById('email').value,
+            senha: document.getElementById('senha').value,
+            telefone: document.getElementById('telefone').value,
+            cpf: document.getElementById('cpf').value
         };
 
         try {
@@ -134,6 +136,8 @@ if (formCadastroPaciente) {
                 alert('Paciente cadastrado com sucesso na API do Render!');
                 formCadastroPaciente.reset();
             } else {
+                const erroTexto = await response.text();
+                console.error('Erro ao cadastrar paciente:', response.status, erroTexto);
                 alert('Erro ao cadastrar paciente. Verifique os dados.');
             }
         } catch (error) {
@@ -169,6 +173,8 @@ if (formCadastroMedico) {
                 alert('Médico cadastrado com sucesso na API do Render!');
                 formCadastroMedico.reset();
             } else {
+                const erroTexto = await response.text();
+                console.error('Erro ao cadastrar médico:', response.status, erroTexto);
                 alert('Erro ao cadastrar médico.');
             }
         } catch (error) {
