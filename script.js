@@ -26,31 +26,39 @@ const API_URL = 'https://medcocalapi.onrender.com';
     }
 })();
 
+// Helper para converter string vazia em null
+function valorOuNulo(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const valor = el.value.trim();
+    return valor === '' ? null : valor;
+}
+
 // 1. Cadastro Interno (Funcionário ou Médico) - (cadastro.html)
 const formCadastroFuncionario = document.getElementById('formCadastroFuncionario');
 if (formCadastroFuncionario) {
     formCadastroFuncionario.addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        const senha = document.getElementById('senhaFuncionario').value;
-        const confirmarSenha = document.getElementById('confirmarSenha').value;
+        const senha = valorOuNulo('senhaFuncionario');
+        const confirmarSenha = valorOuNulo('confirmarSenha');
 
-        if (senha !== confirmarSenha) {
+        if (senha && confirmarSenha && senha !== confirmarSenha) {
             alert('As senhas não coincidem!');
             return;
         }
 
-        const tipoUsuario = document.getElementById('tipoUsuario').value;
+        const tipoUsuarioEl = document.getElementById('tipoUsuario');
+        const tipoUsuario = tipoUsuarioEl ? tipoUsuarioEl.value : 'funcionario';
 
         const dadosUsuario = {
-            nome: document.getElementById('nomeFuncionario').value,
-            email: document.getElementById('emailFuncionario').value,
-            cpf: document.getElementById('cpfFuncionario').value,
-            celular: document.getElementById('celularFuncionario').value,
+            nome: valorOuNulo('nomeFuncionario'),
+            email: valorOuNulo('emailFuncionario'),
+            cpf: valorOuNulo('cpfFuncionario'),
+            celular: valorOuNulo('celularFuncionario'),
             senha: senha
         };
 
-        // Direciona para a rota correta com o prefixo /api/
         const rotaAPI = tipoUsuario === 'medico' ? `${API_URL}/api/medicos` : `${API_URL}/api/funcionarios`;
 
         try {
@@ -68,7 +76,7 @@ if (formCadastroFuncionario) {
             } else {
                 const erroTexto = await response.text();
                 console.error('Erro ao cadastrar usuário:', response.status, erroTexto);
-                alert('Erro ao realizar o cadastro. Verifique os dados.');
+                alert('Erro ao realizar o cadastro.');
             }
         } catch (error) {
             console.error('Erro de conexão:', error);
@@ -83,8 +91,8 @@ if (formLogin) {
     formLogin.addEventListener('submit', function(e) {
         e.preventDefault();
 
-        const emailDigitado = document.getElementById('loginEmail').value.trim();
-        const senhaDigitada = document.getElementById('loginSenha').value.trim();
+        const emailDigitado = (document.getElementById('loginEmail')?.value || '').trim();
+        const senhaDigitada = (document.getElementById('loginSenha')?.value || '').trim();
 
         const usuarioPadrao = JSON.parse(localStorage.getItem('usuarioTestePadrao'));
         const funcionarioCadastrado = JSON.parse(localStorage.getItem('funcionarioCadastrado'));
@@ -109,18 +117,19 @@ function fazerLogout() {
     window.location.href = 'login.html';
 }
 
-// 4. Cadastro de Paciente (index.html) - Integrado com a API do Render com /api/
+// 4. Cadastro de Paciente (index.html) - Todos os campos opcionais
 const formCadastroPaciente = document.getElementById('formPaciente');
 if (formCadastroPaciente) {
     formCadastroPaciente.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const paciente = {
-            nome: document.getElementById('nome').value,
-            email: document.getElementById('email').value,
-            senha: document.getElementById('senha').value,
-            telefone: document.getElementById('telefone').value,
-            cpf: document.getElementById('cpf').value
+            nome: valorOuNulo('nome'),
+            email: valorOuNulo('email'),
+            senha: valorOuNulo('senha'),
+            telefone: valorOuNulo('telefone'),
+            cpf: valorOuNulo('cpf'),
+            dataNascimento: valorOuNulo('dataNascimento')
         };
 
         try {
@@ -138,7 +147,7 @@ if (formCadastroPaciente) {
             } else {
                 const erroTexto = await response.text();
                 console.error('Erro ao cadastrar paciente:', response.status, erroTexto);
-                alert('Erro ao cadastrar paciente. Verifique os dados.');
+                alert('Erro ao cadastrar paciente.');
             }
         } catch (error) {
             console.error('Erro de conexão:', error);
@@ -147,17 +156,17 @@ if (formCadastroPaciente) {
     });
 }
 
-// 5. Cadastro de Médico isolado (medicos.html) - Com /api/
+// 5. Cadastro de Médico isolado (medicos.html) - Todos os campos opcionais
 const formCadastroMedico = document.getElementById('formCadastroMedico');
 if (formCadastroMedico) {
     formCadastroMedico.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const medico = {
-            nome: document.getElementById('nomeMedico').value,
-            crm: document.getElementById('crmMedico').value,
-            especialidade: document.getElementById('especialidadeMedico').value,
-            email: document.getElementById('emailMedico').value
+            nome: valorOuNulo('nomeMedico'),
+            crm: valorOuNulo('crmMedico'),
+            especialidade: valorOuNulo('especialidadeMedico'),
+            email: valorOuNulo('emailMedico')
         };
 
         try {
