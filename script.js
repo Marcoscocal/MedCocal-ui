@@ -193,17 +193,33 @@ if (formCadastroMedico) {
     });
 }
 
-// 6. Cadastro de Agendamento (agendamentos.html) - IDs alinhados e campos opcionais
+// 6. Cadastro de Agendamento (agendamentos.html) - Alinhado com a entidade Agendamento
 const formCadastroAgendamento = document.getElementById('formAgendamento');
 if (formCadastroAgendamento) {
     formCadastroAgendamento.addEventListener('submit', async function(e) {
         e.preventDefault();
 
+        const medicoVal = valorOuNulo('medicoSelect');
+        const pacienteVal = valorOuNulo('pacienteSelect');
+        const servicoVal = valorOuNulo('servicoSelect');
+        let dataHoraVal = valorOuNulo('dataHora');
+
+        // datetime-local retorna "YYYY-MM-DDTHH:mm"; adiciona ":00" para LocalDateTime ISO
+        if (dataHoraVal && dataHoraVal.length === 16) {
+            dataHoraVal = `${dataHoraVal}:00`;
+        }
+
+        const medicoIdNum = medicoVal && !Number.isNaN(Number(medicoVal)) ? Number(medicoVal) : null;
+        const pacienteIdNum = pacienteVal && !Number.isNaN(Number(pacienteVal)) ? Number(pacienteVal) : null;
+        const servicoIdNum = servicoVal && !Number.isNaN(Number(servicoVal)) ? Number(servicoVal) : null;
+
         const agendamento = {
-            paciente: valorOuNulo('pacienteSelect'),
-            medico: valorOuNulo('medicoSelect'),
-            servico: valorOuNulo('servicoSelect'),
-            dataHora: valorOuNulo('dataHora')
+            dataHora: dataHoraVal,
+            status: 'AGENDADO',
+            observacoes: valorOuNulo('observacoes'),
+            medico: medicoIdNum !== null ? { id: medicoIdNum } : null,
+            paciente: pacienteIdNum !== null ? { id: pacienteIdNum } : null,
+            servico: servicoIdNum !== null ? { id: servicoIdNum } : null
         };
 
         try {
