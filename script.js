@@ -246,7 +246,7 @@ if (formCadastroAgendamento) {
     });
 }
 
-// 7. Cadastro de Serviço (servicos.html) - IDs alinhados e campos opcionais
+// 7. Cadastro de Serviço (servicos.html) - Alinhado com a entidade Servico
 const formCadastroServico = document.getElementById('formServico');
 if (formCadastroServico) {
     formCadastroServico.addEventListener('submit', async function(e) {
@@ -256,9 +256,9 @@ if (formCadastroServico) {
         const duracaoRaw = valorOuNulo('duracao');
 
         const servico = {
-            nome: valorOuNulo('nomeServico'),
-            preco: precoRaw !== null ? Number(precoRaw) : null,
-            duracao: duracaoRaw !== null ? Number(duracaoRaw) : null
+            nomeServico: valorOuNulo('nomeServico'),
+            preco: precoRaw !== null && !Number.isNaN(Number(precoRaw)) ? Number(precoRaw) : null,
+            duracaoMinutos: duracaoRaw !== null && !Number.isNaN(Number(duracaoRaw)) ? Number(duracaoRaw) : null
         };
 
         try {
