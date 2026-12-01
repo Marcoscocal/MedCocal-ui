@@ -3,56 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clínica MedCocal - Cadastro de Médicos</title>
+    <title>Clínica MedCocal - Médicos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <header>
-    <a href="index.html" class="logo-link">
-        <img src="logo-medcocal.png" alt="Clínica MedCocal" class="logo-img">
-    </a>
-    <nav>
-        <a href="index.html">Pacientes</a>
-        <a href="medicos.html">Médicos</a>
-        <a href="servicos.html" class="active">Serviços</a>
-        <a href="agendamentos.html">Agendamentos</a>
-        <a href="consultas.html">Consultas/Totais</a>
-        <a href="#" onclick="fazerLogout()">Sair</a>
+<body class="bg-light">
+
+    <!-- Menu Superior -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="index.html">MedCocal</a>
+
+            <div class="navbar-nav me-auto">
+                <a class="nav-link" href="index.html">Pacientes</a>
+                <a class="nav-link active" href="medicos.html">Médicos</a>
+                <a class="nav-link" href="servicos.html">Serviços</a>
+                <a class="nav-link" href="agendamentos.html">Agendamentos</a>
+                <a class="nav-link" href="consultas.html">Consultas/Totais</a>
+            </div>
+
+            <!-- Dados do usuário logado + botão Sair -->
+            <div class="d-flex align-items-center text-white gap-3">
+                <div class="text-end lh-sm">
+                    <div id="nome-usuario" class="fw-semibold small">Usuário</div>
+                    <div id="email-usuario" class="small opacity-75"></div>
+                </div>
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="fazerLogout()">Sair</button>
+            </div>
+        </div>
     </nav>
-</header>
 
-    <main class="container">
-        <h2>Cadastro de Médico</h2>
-        <form id="formMedico">
-            <div class="form-group">
-                <label for="nomeMedico">Nome do Médico:</label>
-                <input type="text" id="nomeMedico" required placeholder="Dr. João Silva">
-            </div>
+    <main class="container-form">
+        <div class="mb-4">
+            <h2 class="mb-1">Olá, <span id="primeiro-nome-usuario">Usuário</span>!</h2>
+            <p class="text-muted mb-0">Cadastre os médicos da Clínica MedCocal.</p>
+        </div>
 
-            <div class="form-group">
-                <label for="crm">CRM:</label>
-                <input type="text" id="crm" required placeholder="12345/PI">
-            </div>
+        <div class="card shadow-sm p-4 border-0">
+            <h4 class="mb-3">Cadastro de Médico</h4>
+            <form id="formCadastroMedico">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="nomeMedico" class="form-label">Nome Completo</label>
+                        <input type="text" id="nomeMedico" class="form-control" required placeholder="Ex: Dr. João Silva">
+                    </div>
 
-            <div class="form-group">
-                <label for="especialidade">Especialidade:</label>
-                <select id="especialidade" required>
-                    <option value="">Selecione uma especialidade</option>
-                    <option value="Cardiologia">Cardiologia</option>
-                    <option value="Dermatologia">Dermatologia</option>
-                    <option value="Pediatria">Pediatria</option>
-                    <option value="Ortopedia">Ortopedia</option>
-                    <option value="Clínica Geral">Clínica Geral</option>
-                </select>
-            </div>
+                    <div class="col-md-6">
+                        <label for="crmMedico" class="form-label">CRM</label>
+                        <input type="text" id="crmMedico" class="form-control" required placeholder="Ex: 12345/PI">
+                    </div>
 
-            <div class="form-group">
-                <label for="emailMedico">E-mail Profissional:</label>
-                <input type="email" id="emailMedico" required placeholder="medico@medcocal.com">
-            </div>
+                    <div class="col-md-6">
+                        <label for="especialidadeMedico" class="form-label">Especialidade</label>
+                        <input type="text" id="especialidadeMedico" class="form-control" required placeholder="Ex: Cardiologia">
+                    </div>
 
-            <button type="submit" class="btn-submit">Cadastrar Médico</button>
-        </form>
+                    <div class="col-md-6">
+                        <label for="emailMedico" class="form-label">E-mail Profissional</label>
+                        <input type="email" id="emailMedico" class="form-control" required placeholder="medico@medcocal.com">
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Cadastrar Médico</button>
+                </div>
+            </form>
+        </div>
     </main>
 
     <script src="script.js"></script>

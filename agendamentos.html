@@ -4,56 +4,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clínica MedCocal - Agendamentos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <header>
-    <a href="index.html" class="logo-link">
-        <img src="logo-medcocal.png" alt="Clínica MedCocal" class="logo-img">
-    </a>
-    <nav>
-        <a href="index.html">Pacientes</a>
-        <a href="medicos.html">Médicos</a>
-        <a href="servicos.html" class="active">Serviços</a>
-        <a href="agendamentos.html">Agendamentos</a>
-        <a href="consultas.html">Consultas/Totais</a>
-        <a href="#" onclick="fazerLogout()">Sair</a>
+<body class="bg-light">
+
+    <!-- Menu Superior -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="index.html">MedCocal</a>
+
+            <div class="navbar-nav me-auto">
+                <a class="nav-link" href="index.html">Pacientes</a>
+                <a class="nav-link" href="medicos.html">Médicos</a>
+                <a class="nav-link" href="servicos.html">Serviços</a>
+                <a class="nav-link active" href="agendamentos.html">Agendamentos</a>
+                <a class="nav-link" href="consultas.html">Consultas/Totais</a>
+            </div>
+
+            <!-- Dados do usuário logado + botão Sair -->
+            <div class="d-flex align-items-center text-white gap-3">
+                <div class="text-end lh-sm">
+                    <div id="nome-usuario" class="fw-semibold small">Usuário</div>
+                    <div id="email-usuario" class="small opacity-75"></div>
+                </div>
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="fazerLogout()">Sair</button>
+            </div>
+        </div>
     </nav>
-</header>
 
-    <main class="container">
-        <h2>Novo Agendamento</h2>
-        <form id="formAgendamento">
-            <div class="form-group">
-                <label for="pacienteSelect">Paciente:</label>
-                <input type="text" id="pacienteSelect" required placeholder="Nome do paciente">
-            </div>
+    <main class="container-form">
+        <div class="mb-4">
+            <h2 class="mb-1">Olá, <span id="primeiro-nome-usuario">Usuário</span>!</h2>
+            <p class="text-muted mb-0">Registre novos agendamentos na Clínica MedCocal.</p>
+        </div>
 
-            <div class="form-group">
-                <label for="medicoSelect">Médico:</label>
-                <select id="medicoSelect" required>
-                    <option value="">Selecione o médico</option>
-                    <option value="Dr. João Silva">Dr. João Silva (Cardiologia)</option>
-                    <option value="Dra. Maria Santos">Dra. Maria Santos (Pediatria)</option>
-                </select>
-            </div>
+        <div class="card shadow-sm p-4 border-0">
+            <h4 class="mb-3">Novo Agendamento</h4>
+            <form id="formAgendamento">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="pacienteId" class="form-label">ID do Paciente</label>
+                        <input type="number" id="pacienteId" class="form-control" placeholder="Ex: 1">
+                    </div>
 
-            <div class="form-group">
-                <label for="servicoSelect">Serviço:</label>
-                <select id="servicoSelect" required>
-                    <option value="">Selecione o serviço</option>
-                    <option value="Consulta">Consulta Presencial (R$ 150,00)</option>
-                    <option value="Exame de Sangue">Exame de Sangue (R$ 80,00)</option>
-                </select>
-            </div>
+                    <div class="col-md-6">
+                        <label for="medicoId" class="form-label">ID do Médico</label>
+                        <input type="number" id="medicoId" class="form-control" placeholder="Ex: 1">
+                    </div>
 
-            <div class="form-group">
-                <label for="dataHora">Data e Horário:</label>
-                <input type="datetime-local" id="dataHora" required>
-            </div>
+                    <div class="col-md-6">
+                        <label for="dataHora" class="form-label">Data e Hora</label>
+                        <input type="datetime-local" id="dataHora" class="form-control">
+                    </div>
 
-            <button type="submit" class="btn-submit">Confirmar Agendamento</button>
-        </form>
+                    <div class="col-md-6">
+                        <label for="observacoes" class="form-label">Observações</label>
+                        <input type="text" id="observacoes" class="form-control" placeholder="Ex: Consulta de rotina">
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Salvar Agendamento</button>
+                </div>
+            </form>
+        </div>
     </main>
 
     <script src="script.js"></script>
