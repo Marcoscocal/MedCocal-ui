@@ -300,3 +300,98 @@ if (formCadastroMedico) {
         }
     });
 }
+
+// 7. Cadastro de Agendamentos - Integrado com a API do Render
+const formAgendamento = document.getElementById('formAgendamento');
+
+if (formAgendamento) {
+    formAgendamento.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const pacienteId = Number(valorOuNulo('pacienteId'));
+        const medicoId = Number(valorOuNulo('medicoId'));
+        const dataHora = valorOuNulo('dataHora');
+        const observacoes = valorOuNulo('observacoes') || '';
+
+        // Validar os campos obrigatórios
+        if (!Number.isInteger(pacienteId) || pacienteId <= 0) {
+            alert('Informe um ID de paciente válido.');
+            return;
+        }
+
+        if (!Number.isInteger(medicoId) || medicoId <= 0) {
+            alert('Informe um ID de médico válido.');
+            return;
+        }
+
+        if (!dataHora) {
+            alert('Informe a data e o horário do agendamento.');
+            return;
+        }
+
+        // Montar os dados conforme a entidade Agendamento.java
+        const agendamento = {
+            dataHora: dataHora,
+            status: 'AGENDADO',
+            observacoes: observacoes,
+            paciente: {
+                id: pacienteId
+            },
+            medico: {
+                id: medicoId
+            }
+        };
+
+        const botao = formAgendamento.querySelector(
+            'button[type="submit"]'
+        );
+
+        try {
+            botao.disabled = true;
+            botao.textContent = 'Salvando...';
+
+            const response = await fetch(`${API_URL}/api/agendamentos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(agendamento)
+            });
+
+            if (response.ok) {
+                const salvo = await response.json();
+
+                alert(
+                    `Agendamento cadastrado com sucesso!\nID: ${salvo.id}`
+                );
+
+                formAgendamento.reset();
+
+                console.log('Agendamento salvo:', salvo);
+
+            } else {
+                const erro = await response.text();
+
+                console.error('Erro retornado pela API:', erro);
+
+                alert(
+                    `Não foi possível cadastrar o agendamento.\n` +
+                    `Código HTTP: ${response.status}\n` +
+                    `Verifique o console para mais detalhes.`
+                );
+            }
+
+        } catch (error) {
+            console.error('Erro ao conectar com a API:', error);
+
+            alert(
+                'Erro de comunicação com a API do Render. ' +
+                'Verifique se o servidor está disponível.'
+            );
+
+        } finally {
+            botao.disabled = false;
+            botao.textContent = 'Salvar Agendamento';
+        }
+    });
+}
