@@ -44,23 +44,27 @@
             <form id="formAgendamento">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label for="pacienteId" class="form-label">ID do Paciente</label>
-                        <input type="number" id="pacienteId" class="form-control" placeholder="Ex: 1">
+                        <label for="pacienteSelect" class="form-label">Paciente</label>
+                        <select id="pacienteSelect" class="form-select" required>
+                            <option value="">Carregando pacientes...</option>
+                        </select>
                     </div>
 
                     <div class="col-md-6">
-                        <label for="medicoId" class="form-label">ID do Médico</label>
-                        <input type="number" id="medicoId" class="form-control" placeholder="Ex: 1">
+                        <label for="medicoSelect" class="form-label">Médico</label>
+                        <select id="medicoSelect" class="form-select" required>
+                            <option value="">Carregando médicos...</option>
+                        </select>
                     </div>
 
                     <div class="col-md-6">
-                        <label for="dataHora" class="form-label">Data e Hora</label>
-                        <input type="datetime-local" id="dataHora" class="form-control">
+                        <label for="dataHoraInput" class="form-label">Data e Hora</label>
+                        <input type="datetime-local" id="dataHoraInput" class="form-control" required>
                     </div>
 
                     <div class="col-md-6">
-                        <label for="observacoes" class="form-label">Observações</label>
-                        <input type="text" id="observacoes" class="form-control" placeholder="Ex: Consulta de rotina">
+                        <label for="observacoesInput" class="form-label">Observações</label>
+                        <input type="text" id="observacoesInput" class="form-control" placeholder="Ex.: consulta de rotina">
                     </div>
                 </div>
 

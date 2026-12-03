@@ -155,7 +155,7 @@ if (formLogin) {
             ...usuariosCadastrados
         ].filter(Boolean);
 
-       const usuarioEncontrado = candidatos.find((u) => {
+        const usuarioEncontrado = candidatos.find((u) => {
             const emailU = (u.email || '').trim().toLowerCase();
             const userU = (u.usuario || '').trim().toLowerCase();
             const nomeU = (u.nome || '').trim().toLowerCase();
@@ -301,35 +301,67 @@ if (formCadastroMedico) {
     });
 }
 
-// 7. Cadastro de Agendamentos - Integrado com a API do Render
+// 7. Cadastro de Agendamentos (agendamentos.html) - Integrado com a API do Render
+async function carregarSelectsAgendamento() {
+    const pacienteSelect = document.getElementById('pacienteSelect');
+    const medicoSelect = document.getElementById('medicoSelect');
+    if (!pacienteSelect || !medicoSelect) return;
+
+    try {
+        const [resPacientes, resMedicos] = await Promise.all([
+            fetch(`${API_URL}/api/pacientes`),
+            fetch(`${API_URL}/api/medicos`)
+        ]);
+
+        const pacientes = resPacientes.ok ? await resPacientes.json() : [];
+        const medicos = resMedicos.ok ? await resMedicos.json() : [];
+
+        pacienteSelect.innerHTML = pacientes.length
+            ? '<option value="">Selecione um paciente</option>' +
+              pacientes.map(p => `<option value="${p.id}">#${p.id} - ${p.nome || p.usuario || 'Paciente'}</option>`).join('')
+            : '<option value="">Nenhum paciente cadastrado</option>';
+
+        medicoSelect.innerHTML = medicos.length
+            ? '<option value="">Selecione um médico</option>' +
+              medicos.map(m => `<option value="${m.id}">#${m.id} - ${m.nome || 'Médico'}${m.especialidade ? ` (${m.especialidade})` : ''}</option>`).join('')
+            : '<option value="">Nenhum médico cadastrado</option>';
+    } catch (err) {
+        console.error('Erro ao carregar pacientes/médicos:', err);
+        pacienteSelect.innerHTML = '<option value="">Erro ao carregar pacientes</option>';
+        medicoSelect.innerHTML = '<option value="">Erro ao carregar médicos</option>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', carregarSelectsAgendamento);
+
 const formAgendamento = document.getElementById('formAgendamento');
 
 if (formAgendamento) {
     formAgendamento.addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        const pacienteId = Number(valorOuNulo('pacienteId'));
-        const medicoId = Number(valorOuNulo('medicoId'));
-        const dataHora = valorOuNulo('dataHora');
-        const observacoes = valorOuNulo('observacoes') || '';
+        const pacienteId = Number(valorOuNulo('pacienteSelect'));
+        const medicoId = Number(valorOuNulo('medicoSelect'));
+        const dataHoraRaw = valorOuNulo('dataHoraInput');
+        const observacoes = valorOuNulo('observacoesInput') || '';
 
-        // Validar os campos obrigatórios
         if (!Number.isInteger(pacienteId) || pacienteId <= 0) {
-            alert('Informe um ID de paciente válido.');
+            alert('Selecione um paciente válido.');
             return;
         }
 
         if (!Number.isInteger(medicoId) || medicoId <= 0) {
-            alert('Informe um ID de médico válido.');
+            alert('Selecione um médico válido.');
             return;
         }
 
-        if (!dataHora) {
+        if (!dataHoraRaw) {
             alert('Informe a data e o horário do agendamento.');
             return;
         }
 
-        // Montar os dados conforme a entidade Agendamento.java
+        const dataHora = dataHoraRaw.length === 16 ? `${dataHoraRaw}:00` : dataHoraRaw;
+
         const agendamento = {
             dataHora: dataHora,
             status: 'AGENDADO',
@@ -342,13 +374,13 @@ if (formAgendamento) {
             }
         };
 
-        const botao = formAgendamento.querySelector(
-            'button[type="submit"]'
-        );
+        const botao = formAgendamento.querySelector('button[type="submit"]');
 
         try {
-            botao.disabled = true;
-            botao.textContent = 'Salvando...';
+            if (botao) {
+                botao.disabled = true;
+                botao.textContent = 'Salvando...';
+            }
 
             const response = await fetch(`${API_URL}/api/agendamentos`, {
                 method: 'POST',
@@ -361,17 +393,14 @@ if (formAgendamento) {
             if (response.ok) {
                 const salvo = await response.json();
 
-                alert(
-                    `Agendamento cadastrado com sucesso!\nID: ${salvo.id}`
-                );
+                alert(`Agendamento cadastrado com sucesso!\nID: ${salvo.id}`);
 
                 formAgendamento.reset();
+                carregarSelectsAgendamento();
 
                 console.log('Agendamento salvo:', salvo);
-
             } else {
                 const erro = await response.text();
-
                 console.error('Erro retornado pela API:', erro);
 
                 alert(
@@ -380,7 +409,6 @@ if (formAgendamento) {
                     `Verifique o console para mais detalhes.`
                 );
             }
-
         } catch (error) {
             console.error('Erro ao conectar com a API:', error);
 
@@ -388,10 +416,11 @@ if (formAgendamento) {
                 'Erro de comunicação com a API do Render. ' +
                 'Verifique se o servidor está disponível.'
             );
-
         } finally {
-            botao.disabled = false;
-            botao.textContent = 'Salvar Agendamento';
+            if (botao) {
+                botao.disabled = false;
+                botao.textContent = 'Salvar Agendamento';
+            }
         }
     });
 }
